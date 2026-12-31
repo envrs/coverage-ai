@@ -61,3 +61,19 @@ def test_environment_overrides(monkeypatch):
     assert overrides["desired_coverage"] == 90
     assert overrides["strict_coverage"] is True
     assert overrides["log_db_path"] == "/tmp/coveragent.db"
+
+
+def test_load_settings_data_accepts_data_sources(tmp_path):
+    settings_file = tmp_path / "coveragent.toml"
+    settings_file.write_text(
+        "[default]\n"
+        'model = "test-model"\n'
+        "[[default.data_sources]]\n"
+        'name = "orders-api"\n'
+        'type = "http"\n'
+        'url = "https://example.test/orders"\n'
+    )
+
+    settings = load_settings_data(str(settings_file))
+    assert settings["data_sources"][0]["name"] == "orders-api"
+    assert settings["data_sources"][0]["type"] == "http"

@@ -1,5 +1,6 @@
 import sys
 import os
+import json
 
 from os.path import abspath, dirname, exists, join
 from typing import Mapping
@@ -74,6 +75,7 @@ ALLOWED_SETTINGS = {
     "suppress_log_files",
     "use_report_coverage_feature_flag",
     "diff_coverage",
+    "data_sources",
 }
 
 INTEGER_SETTINGS = {
@@ -145,6 +147,8 @@ def load_settings_data(path: str) -> dict:
         )
 
     for name, value in default.items():
+        if name == "data_sources":
+            continue
         if name in INTEGER_SETTINGS:
             if isinstance(value, bool) or not isinstance(value, int):
                 raise SettingsValidationError(
@@ -170,10 +174,49 @@ def load_settings_data(path: str) -> dict:
                 f"{path}: {name} must be between 0 and 100"
             )
 
+    if "data_sources" in default:
+        data_sources = default["data_sources"]
+        if not isinstance(data_sources, (list, dict)):
+            raise SettingsValidationError(
+                f"{path}: data_sources must be a table or list of tables"
+            )
+        if isinstance(data_sources, dict):
+            data_sources = list(data_sources.values())
+        for source in data_sources:
+            if not isinstance(source, dict):
+                raise SettingsValidationError(
+                    f"{path}: each data_sources entry must be a table"
+                )
+            if not source.get("type"):
+                raise SettingsValidationError(
+                    f"{path}: each data_sources entry requires type"
+                )
+            source_type = str(source["type"]).lower()
+            if source_type not in {"api", "http", "http_api"}:
+                raise SettingsValidationError(
+                    f"{path}: unsupported data source type '{source_type}'"
+                )
+            if not (source.get("url") or source.get("endpoint")):
+                raise SettingsValidationError(
+                    f"{path}: {source_type} data source requires url"
+                )
+
     return dict(default)
 
 
 def _parse_environment_value(name: str, value: str):
+    if name == "data_sources":
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError as exc:
+            raise SettingsValidationError(
+                "Environment setting for data_sources must be valid JSON"
+            ) from exc
+        if not isinstance(parsed, (list, dict)):
+            raise SettingsValidationError(
+                "Environment setting for data_sources must be a table or JSON array"
+            )
+        return parsed
     if name in BOOLEAN_SETTINGS:
         normalized = value.strip().lower()
         if normalized not in {"true", "false", "1", "0", "yes", "no", "on", "off"}:

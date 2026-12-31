@@ -88,6 +88,7 @@ class CoverAgentConfig:
     look_for_oldest_unchanged_test_file: bool
     project_language: str
     test_command_original: Optional[str] = None
+    data_sources: list | dict | None = None
 
     @classmethod
     def from_cli_args(cls, args: argparse.Namespace) -> "CoverAgentConfig":
@@ -130,6 +131,7 @@ class CoverAgentConfig:
             max_test_files_allowed_to_analyze=args.max_test_files_allowed_to_analyze,
             look_for_oldest_unchanged_test_file=args.look_for_oldest_unchanged_test_file,
             project_language=args.project_language,
+            data_sources=getattr(args, "data_sources", None),
         )
 
     @classmethod
@@ -186,6 +188,7 @@ class CoverAgentConfig:
                 "look_for_oldest_unchanged_test_file"
             ),
             "project_language": default_config.get("project_language"),
+            "data_sources": default_config.get("data_sources"),
         }
 
         # CLI overrides default settings
