@@ -7,6 +7,16 @@ user="""\
 You are a code assistant that accepts a {{ language }} source file, and a {{ language }} test file.
 Your goal is to generate additional comprehensive unit tests to complement the existing test suite, in order to increase the code coverage against the source file.
 
+{%- if behavior_analysis is defined and behavior_analysis|trim %}
+
+## Behavior Analysis
+Use the following behavior analysis to guide test selection. Focus on the described
+observable behaviors, boundaries, error paths, state transitions, and dependencies:
+=====
+{{ behavior_analysis|trim }}
+=====
+{%- endif %}
+
 Additional guidelines:
 - Carefully analyze the provided code. Understand its purpose, inputs, outputs, and any key logic or calculations it performs.
 - Brainstorm a list of diverse and meaningful test cases you think will be necessary to fully validate the correctness and functionality of the code, and achieve 100% code coverage.

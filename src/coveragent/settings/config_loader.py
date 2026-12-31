@@ -5,6 +5,7 @@ from os.path import abspath, dirname, exists, join
 from dynaconf import Dynaconf
 
 SETTINGS_FILES = [
+    "behavior_analysis_prompt.toml",
     "test_generation_prompt.toml",
     "language_extensions.toml",
     "analyze_suite_test_headers_indentation.toml",
