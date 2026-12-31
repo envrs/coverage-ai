@@ -53,6 +53,14 @@ class DefaultAgentCompletion(AgentCompletionABC):
         from jinja2 import Environment, StrictUndefined
 
         environment = Environment(undefined=StrictUndefined, autoescape=True)
+        for optional_variable in (
+            "additional_instructions_text",
+            "additional_includes_section",
+            "failed_tests_section",
+            "behavior_analysis",
+            "data_source_context",
+        ):
+            kwargs.setdefault(optional_variable, "")
 
         try:
             # 1. Fetch the prompt config from your TOML-based settings

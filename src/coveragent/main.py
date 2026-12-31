@@ -38,7 +38,10 @@ def parse_args(settings: Dynaconf, interactive: bool = False) -> argparse.Namesp
     )
 
     def setting_default(name, fallback=None):
-        value = settings.get(name)
+        try:
+            value = settings.get(name)
+        except KeyError:
+            value = None
         if value is None:
             value = fallback
         return environment_overrides.get(name, value)
