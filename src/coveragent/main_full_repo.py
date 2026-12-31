@@ -27,6 +27,13 @@ async def run():
         "[bold]Test files to be extended:[/bold]\n"
         + "\n".join(f"  • {f}" for f in test_files)
     )
+    if not test_files:
+        cli_ui.console.print("[yellow]No test files found; no changes were generated.[/yellow]")
+        return
+
+    successful = 0
+    skipped = 0
+    failed = 0
 
     # start the language server
     async with context_helper.start_server():
@@ -39,7 +46,10 @@ async def run():
         )
 
         # main loop for analyzing test files
-        for test_file in test_files:
+        for index, test_file in enumerate(test_files, start=1):
+            cli_ui.console.print(
+                f"\n[bold]Progress:[/bold] {index}/{len(test_files)} - {test_file}"
+            )
             # Find the context files for the test file
             context_files = await context_helper.find_test_file_context(test_file)
             cli_ui.console.print(
@@ -67,10 +77,25 @@ async def run():
                     config = CoverAgentConfig.from_cli_args_with_defaults(args_copy)
                     agent = CoverAgent(config)
                     agent.run()
+                    successful += 1
                 except Exception as e:
+                    failed += 1
                     cli_ui.console.print(
                         f"[red]Error running CoverAgent for test file '{test_file}': {e}[/red]"
                     )
+            else:
+                skipped += 1
+                cli_ui.console.print(
+                    f"[yellow]No source file identified for '{test_file}'.[/yellow]"
+                )
+
+        cli_ui.console.print(
+            "\n[bold]Full-repository summary[/bold]\n"
+            f"  • Discovered: {len(test_files)} test file(s)\n"
+            f"  • Extended: {successful}\n"
+            f"  • Skipped (no source identified): {skipped}\n"
+            f"  • Failed: {failed}"
+        )
 
 
 def main():
