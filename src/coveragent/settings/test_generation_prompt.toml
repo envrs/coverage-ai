@@ -79,6 +79,10 @@ Below is a list of failed tests that were generated in previous iterations. Do n
 ======
 {% endif -%}
 
+{%- if data_source_context|trim %}
+{{ data_source_context|trim }}
+{% endif -%}
+
 {%- if additional_instructions_text|trim %}
 ## Additional Instructions
 ======

@@ -164,6 +164,45 @@ Precedence is highest to lowest: command-line arguments, `COVERAGENT_*`
 environment variables (and `LOG_DB_PATH` for `log_db_path`), the project settings
 file, then the bundled defaults.
 
+### External I/O context
+
+Test generation can optionally collect I/O examples from an HTTP API. Configure
+one or more sources in the settings file:
+
+```toml
+[[default.data_sources]]
+name = "orders-api"
+type = "http"
+url = "https://api.example.com/orders?status=failed"
+method = "GET"
+timeout = 10
+headers = { Authorization = "Bearer ${ORDERS_API_TOKEN}" }
+max_bytes = 65536
+max_chars = 12000
+```
+
+Supported types are `http`, `api`, and `http_api`. API responses are treated as
+untrusted context, truncated to `max_bytes`/`max_chars`, and excluded from
+generated instructions. Keys with secret-like names and bearer/API-key values
+are redacted before prompts are built. Missing environment variables expand to
+an empty string, so configure credentials and restrict network access before
+running. Source failures are reported in the prompt and generation continues.
+
+`COVERAGENT_DATA_SOURCES` accepts a JSON array or object. The `--data-sources`
+CLI option accepts the same JSON shape.
+
+Custom integrations can be registered at runtime:
+
+```python
+from coveragent.data_sources import DataSourceManager, SourceIntegration
+
+class MySource(SourceIntegration):
+    def extract(self, context):
+        return '{"request": {"status": "ok"}, "response": 200}'
+
+DataSourceManager.register_type("my_source", MySource)
+```
+
 #### Python
 
 Follow the steps in the README.md file located in the `templated_tests/python_fastapi/` directory to setup an environment, then return to the root of the repository, and run the following command to add tests to the **python fastapi** example:

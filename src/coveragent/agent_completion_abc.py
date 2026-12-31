@@ -44,6 +44,7 @@ class AgentCompletionABC(ABC):
         additional_includes_section: str = None,
         failed_tests_section: str = None,
         behavior_analysis: str = None,
+        data_source_context: str = None,
     ) -> Tuple[str, int, int, str]:
         """
         Generates additional unit tests to improve coverage or handle edge cases.

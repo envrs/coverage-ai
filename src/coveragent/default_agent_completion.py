@@ -53,6 +53,14 @@ class DefaultAgentCompletion(AgentCompletionABC):
         from jinja2 import Environment, StrictUndefined
 
         environment = Environment(undefined=StrictUndefined, autoescape=True)
+        for optional_variable in (
+            "additional_instructions_text",
+            "additional_includes_section",
+            "failed_tests_section",
+            "behavior_analysis",
+            "data_source_context",
+        ):
+            kwargs.setdefault(optional_variable, "")
 
         try:
             # 1. Fetch the prompt config from your TOML-based settings
@@ -95,6 +103,7 @@ class DefaultAgentCompletion(AgentCompletionABC):
         additional_includes_section: str = None,
         failed_tests_section: str = None,
         behavior_analysis: str = None,
+        data_source_context: str = None,
     ) -> Tuple[str, int, int, str]:
         """
         Generates additional unit tests using the 'test_generation_prompt.toml' template.
@@ -137,6 +146,7 @@ class DefaultAgentCompletion(AgentCompletionABC):
             additional_includes_section=additional_includes_section,
             failed_tests_section=failed_tests_section,
             behavior_analysis=behavior_analysis,
+            data_source_context=data_source_context,
         )
         response, prompt_tokens, completion_tokens = self.caller.call_model(prompt)
         return response, prompt_tokens, completion_tokens, prompt["user"]

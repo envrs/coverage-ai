@@ -1,4 +1,5 @@
 import argparse
+import json
 import os
 import sys
 
@@ -37,7 +38,10 @@ def parse_args(settings: Dynaconf, interactive: bool = False) -> argparse.Namesp
     )
 
     def setting_default(name, fallback=None):
-        value = settings.get(name)
+        try:
+            value = settings.get(name)
+        except KeyError:
+            value = None
         if value is None:
             value = fallback
         return environment_overrides.get(name, value)
@@ -99,6 +103,14 @@ def parse_args(settings: Dynaconf, interactive: bool = False) -> argparse.Namesp
                     'List of files to include in the coverage. For example, "--included-files library1.c library2.c." '
                     "Default: %(default)s."
                 ),
+            ),
+        ),
+        (
+            "--data-sources",
+            dict(
+                type=json.loads,
+                default=setting_default("data_sources"),
+                help="JSON array or object defining external data sources.",
             ),
         ),
         (

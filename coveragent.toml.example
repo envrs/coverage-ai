@@ -10,3 +10,15 @@ report_filepath = "test_results.html"
 log_db_path = "coveragent_unit_test_runs.db"
 branch = "main"
 project_language = "python"
+
+# Optional external I/O context for test generation.
+# Values in headers and request bodies support ${ENV_VAR} expansion.
+#[[default.data_sources]]
+#name = "orders-api"
+#type = "http"
+#url = "https://api.example.com/orders?status=failed"
+#method = "GET"
+#timeout = 10
+#max_bytes = 65536
+#max_chars = 12000
+#headers = { Authorization = "Bearer ${ORDERS_API_TOKEN}" }

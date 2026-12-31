@@ -6,6 +6,7 @@ from typing import Optional
 
 from coveragent.agent_completion_abc import AgentCompletionABC
 from coveragent.custom_logger import CustomLogger
+from coveragent.data_sources import DataSourceManager, SourceContext
 from coveragent.file_preprocessor import FilePreprocessor
 from coveragent.settings.config_loader import get_settings
 from coveragent.utils import load_yaml
@@ -28,6 +29,8 @@ class UnitTestGenerator:
         project_root: str = "",
         logger: Optional[CustomLogger] = None,
         generate_log_files: bool = True,
+        data_sources=None,
+        source_integrations=None,
     ):
         """
         Initialize the UnitTestGenerator class with the provided parameters.
@@ -70,6 +73,7 @@ class UnitTestGenerator:
         self.llm_model = llm_model
         self.agent_completion = agent_completion
         self.generate_log_files = generate_log_files
+        self.data_sources = source_integrations if source_integrations is not None else data_sources
 
         # Get the logger instance from CustomLogger
         self.logger = logger or CustomLogger.get_logger(
@@ -181,6 +185,19 @@ class UnitTestGenerator:
             Exception: If there is an error during test generation, such as a parsing error while processing the AI model response.
         """
         failed_test_runs_value = self.check_for_failed_test_runs(failed_test_runs)
+        data_source_context = DataSourceManager.collect(
+            self.data_sources,
+            SourceContext(
+                source_file_name=os.path.relpath(
+                    self.source_file_path, self.project_root
+                ),
+                source_code=self.source_code,
+                language=language,
+                test_file_name=os.path.relpath(
+                    self.test_file_path, self.project_root
+                ),
+            ),
+        )
 
         behavior_analysis = ""
         try:
@@ -226,6 +243,18 @@ class UnitTestGenerator:
         generate_signature = inspect.signature(
             self.agent_completion.generate_tests
         )
+        accepts_var_keyword = any(
+            parameter.kind == inspect.Parameter.VAR_KEYWORD
+            for parameter in generate_signature.parameters.values()
+        )
+        if "data_source_context" in generate_signature.parameters or accepts_var_keyword:
+            generation_kwargs["data_source_context"] = data_source_context
+        elif data_source_context:
+            generation_kwargs["additional_instructions_text"] = (
+                data_source_context
+                + "\n\n"
+                + generation_kwargs["additional_instructions_text"]
+            ).strip()
         if (
             "behavior_analysis" in generate_signature.parameters
             or any(
