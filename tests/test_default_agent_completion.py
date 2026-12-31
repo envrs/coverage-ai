@@ -103,6 +103,42 @@ class TestDefaultAgentCompletion:
                 exc_info.value
             )
 
+    def test_test_generation_prompt_covers_additional_scenarios(self):
+        mock_caller = MagicMock()
+        agent = DefaultAgentCompletion(caller=mock_caller)
+
+        prompt = agent._build_prompt(
+            "test_generation_prompt",
+            source_file_name="src/example.py",
+            max_tests=4,
+            source_file_numbered="1 def example(value):",
+            code_coverage_report="line 1 not covered",
+            language="python",
+            test_file="",
+            test_file_name="tests/test_example.py",
+            testing_framework="pytest",
+            additional_instructions_text="",
+            additional_includes_section="",
+            failed_tests_section="",
+        )
+
+        user_prompt = prompt["user"]
+        for scenario in (
+            "Happy paths",
+            "Boundary values",
+            "Invalid inputs",
+            "exceptions",
+            "State transitions",
+            "External dependencies",
+            "Asynchronous behavior",
+            "Concurrency",
+            "Parameterized",
+            "Integration",
+        ):
+            assert scenario in user_prompt
+        assert "Keep tests deterministic and isolated" in user_prompt
+        assert "error handling" in user_prompt
+
     def test_build_prompt_valid_settings(self):
         """
         Test the _build_prompt method to ensure it correctly renders the system and user
