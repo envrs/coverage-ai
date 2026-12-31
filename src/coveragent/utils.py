@@ -204,6 +204,11 @@ def parse_args_full_repo(settings: Dynaconf) -> argparse.Namespace:
     Parse command line arguments.
     """
     parser = argparse.ArgumentParser(description=f"CoverAgent v{__version__}")
+    parser.add_argument(
+        "--settings-file",
+        default=None,
+        help="Path to a user settings TOML file.",
+    )
 
     # Accepts from environment variables first
     log_db_path = os.getenv("LOG_DB_PATH") or settings.get("log_db_path")
