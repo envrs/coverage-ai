@@ -359,6 +359,7 @@ See [Contributing](CONTRIBUTING.md) for more information on how to contribute to
 ## Documentation
 * [Instructions for Adding Another Coverage Type to the `CoverageProcessor` Class](docs/add_new_coverage_type_instructions.md)
 * [Using a Test Database with CoverAgent](docs/database_usage.md)
+* [CI Connectors](docs/ci_connectors.md)
 * [CoverAgent Feature Flags](docs/features.md)
 * [Repo Coverage](docs/repo_coverage.md)
 * [Top Level Sequence Diagram](docs/top_level_sequence_diagram.md)
@@ -377,7 +378,7 @@ Below is the roadmap of planned features, with the current implementation status
   - [ ] Generate new tests that are focused on the PR changeset
   - [ ] Run over an entire repo/code-base and attempt to enhance all existing test suites
 - [ ] Improve usability
-  - [ ] Connectors for GitHub Actions, Jenkins, CircleCI, Travis CI, and more
+  - [x] Connectors for GitHub Actions, Jenkins, CircleCI, and Travis CI
   - [ ] Integrate into databases, APIs, OpenTelemetry and other sources of data to extract relevant i/o for the test generation
   - [x] Add a setting file
 
