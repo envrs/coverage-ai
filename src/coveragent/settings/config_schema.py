@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
 
-from coveragent.settings.config_loader import get_settings
+from coveragent.settings.config_loader import get_environment_overrides, get_settings
 
 
 class CoverageType(Enum):
@@ -190,6 +190,9 @@ class CoverAgentConfig:
 
         # CLI overrides default settings
         merged_dict = default_dict.copy()
+        for k, v in get_environment_overrides().items():
+            if k in merged_dict:
+                merged_dict[k] = v
         for k, v in args_dict.items():
             if not hasattr(args, k) or v is None:
                 continue

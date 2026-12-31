@@ -139,6 +139,31 @@ Running `coveragent` with no arguments in a terminal (or passing `--interactive`
 coveragent --interactive
 ```
 
+### Settings file
+
+CoverAgent loads project settings from `.coveragent.toml` in the current
+directory. `coveragent.toml` and `coverage-ai.toml` are also recognized. Use
+`--settings-file <path>` or set `COVERAGENT_SETTINGS_FILE` to select a specific
+file.
+
+Settings use a TOML `[default]` table:
+
+```toml
+[default]
+model = "gpt-4o-2024-11-20"
+api_base = "http://localhost:11434"
+desired_coverage = 70
+max_iterations = 3
+coverage_type = "cobertura"
+```
+
+See [`coveragent.toml.example`](coveragent.toml.example) for a complete example.
+Invalid TOML, unknown settings, and invalid setting types fail with an error.
+
+Precedence is highest to lowest: command-line arguments, `COVERAGENT_*`
+environment variables (and `LOG_DB_PATH` for `log_db_path`), the project settings
+file, then the bundled defaults.
+
 #### Python
 
 Follow the steps in the README.md file located in the `templated_tests/python_fastapi/` directory to setup an environment, then return to the root of the repository, and run the following command to add tests to the **python fastapi** example:
@@ -315,7 +340,7 @@ Below is the roadmap of planned features, with the current implementation status
 - [ ] Improve usability
   - [ ] Connectors for GitHub Actions, Jenkins, CircleCI, Travis CI, and more
   - [ ] Integrate into databases, APIs, OpenTelemetry and other sources of data to extract relevant i/o for the test generation
-  - [ ] Add a setting file
+  - [x] Add a setting file
 
 
 ## KhulnaSoft

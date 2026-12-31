@@ -5,13 +5,13 @@ from coveragent import cli_ui
 from coveragent.ai_caller import AICaller
 from coveragent.coveragent import CoverAgent
 from coveragent.lsp_logic.ContextHelper import ContextHelper
-from coveragent.settings.config_loader import get_settings
+from coveragent.settings.config_loader import extract_settings_file_arg, get_settings
 from coveragent.settings.config_schema import CoverAgentConfig
 from coveragent.utils import find_test_files, parse_args_full_repo
 
 
 async def run():
-    settings = get_settings().get("default")
+    settings = get_settings(extract_settings_file_arg()).get("default")
     args = parse_args_full_repo(settings)
 
     if args.project_language == "python":
